@@ -4,6 +4,7 @@
     android:layout_height="match_parent"
     android:background="#121212">
 
+    <!-- LAYAR 1: STANDBY OPERATOR -->
     <LinearLayout
         android:id="@+id/operatorLayout"
         android:layout_width="match_parent"
@@ -51,31 +52,42 @@
             android:textSize="13sp" />
     </LinearLayout>
 
+    <!-- LAYAR 2: REMOTE WEB APP + PULL TO REFRESH -->
     <FrameLayout
         android:id="@+id/remoteContainer"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:visibility="gone">
 
-        <WebView
-            android:id="@+id/webView"
+        <androidx.swiperefreshlayout.widget.SwipeRefreshLayout
+            android:id="@+id/swipeRefresh"
             android:layout_width="match_parent"
-            android:layout_height="match_parent" />
+            android:layout_height="match_parent">
 
+            <WebView
+                android:id="@+id/webView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+        </androidx.swiperefreshlayout.widget.SwipeRefreshLayout>
+
+        <!-- Tombol Close Sesi mini di tengah atas agar tidak menutupi tombol kiri/kanan -->
         <Button
             android:id="@+id/btnCloseSession"
             android:layout_width="wrap_content"
-            android:layout_height="34dp"
-            android:layout_gravity="top|end"
-            android:layout_marginTop="11dp"
-            android:layout_marginEnd="56dp"
-            android:background="#D32F2F"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="top|center_horizontal"
+            android:layout_marginTop="4dp"
+            android:background="#CCD32F2F"
+            android:minWidth="0dp"
+            android:minHeight="0dp"
+            android:paddingStart="8dp"
+            android:paddingTop="2dp"
+            android:paddingEnd="8dp"
+            android:paddingBottom="2dp"
             android:text="Close Sesi"
+            android:textAllCaps="false"
             android:textColor="#FFFFFF"
-            android:textSize="11sp"
-            android:textStyle="bold" />
+            android:textSize="9sp" />
     </FrameLayout>
 
 </FrameLayout>

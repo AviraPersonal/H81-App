@@ -8,13 +8,14 @@
 
     <uses-feature android:name="android.hardware.camera" android:required="false" />
 
-    <application
+        <application
         android:allowBackup="true"
         android:hardwareAccelerated="true"
-        android:label="KTV Remote"
+        android:icon="@drawable/ic_launcher"
+        android:label="3Play"
         android:theme="@android:style/Theme.NoTitleBar.Fullscreen"
         android:usesCleartextTraffic="true">
-
+    
         <activity
             android:name=".MainActivity"
             android:configChanges="orientation|screenSize|keyboardHidden"

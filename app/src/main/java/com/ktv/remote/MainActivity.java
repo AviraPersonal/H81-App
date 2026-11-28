@@ -26,6 +26,8 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
+
 import com.google.zxing.integration.android.IntentIntegrator;
 import com.google.zxing.integration.android.IntentResult;
 
@@ -33,10 +35,12 @@ public class MainActivity extends Activity {
 
     private LinearLayout operatorLayout;
     private FrameLayout remoteContainer;
+    private SwipeRefreshLayout swipeRefresh;
     private WebView webView;
 
     private static final String ALLOWED_DOMAIN = "megaswara.id";
     private static final String BASE_URL = "https://webapp.megaswara.id";
+    private static final String DEFAULT_CODE = "313731";
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -48,6 +52,7 @@ public class MainActivity extends Activity {
 
         operatorLayout = findViewById(R.id.operatorLayout);
         remoteContainer = findViewById(R.id.remoteContainer);
+        swipeRefresh = findViewById(R.id.swipeRefresh);
         webView = findViewById(R.id.webView);
 
         Button btnScanConnect = findViewById(R.id.btnScanConnect);
@@ -55,6 +60,7 @@ public class MainActivity extends Activity {
         Button btnCloseSession = findViewById(R.id.btnCloseSession);
 
         setupWebView();
+        setupPullToRefresh();
 
         btnScanConnect.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -74,6 +80,29 @@ public class MainActivity extends Activity {
             @Override
             public void onClick(View v) {
                 confirmCloseSession();
+            }
+        });
+    }
+
+    private void setupPullToRefresh() {
+        swipeRefresh.setColorSchemeColors(0xFF6200EE, 0xFFD32F2F);
+
+        // Hanya aktifkan tarik refresh jika halaman sudah mentok paling atas
+        swipeRefresh.setOnChildScrollUpCallback(new SwipeRefreshLayout.OnChildScrollUpCallback() {
+            @Override
+            public boolean canChildScrollUp(SwipeRefreshLayout parent, View child) {
+                return webView.getScrollY() > 0;
+            }
+        });
+
+        swipeRefresh.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
+            @Override
+            public void onRefresh() {
+                if (webView.getUrl() != null && !"about:blank".equals(webView.getUrl())) {
+                    webView.reload();
+                } else {
+                    swipeRefresh.setRefreshing(false);
+                }
             }
         });
     }
@@ -109,9 +138,17 @@ public class MainActivity extends Activity {
             @Override
             public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
+                swipeRefresh.setRefreshing(false);
                 if ("about:blank".equals(url)) {
                     view.clearHistory();
                 }
+            }
+
+            @Override
+            @SuppressWarnings("deprecation")
+            public void onReceivedError(WebView view, int errorCode, String description, String failingUrl) {
+                super.onReceivedError(view, errorCode, description, failingUrl);
+                swipeRefresh.setRefreshing(false);
             }
 
             @Override
@@ -179,6 +216,7 @@ public class MainActivity extends Activity {
     }
 
     private void closeSession() {
+        swipeRefresh.setRefreshing(false);
         webView.stopLoading();
         webView.loadUrl("about:blank");
         webView.clearHistory();
@@ -206,17 +244,13 @@ public class MainActivity extends Activity {
         layout.setOrientation(LinearLayout.VERTICAL);
         layout.setPadding(40, 24, 40, 12);
 
-        final EditText inputMac = new EditText(this);
-        inputMac.setHint("MAC (Contoh: 00:82:21:00:07:a8)");
-        layout.addView(inputMac);
-
         final EditText inputIp = new EditText(this);
-        inputIp.setHint("IP (Contoh: 192.169.1.1)");
+        inputIp.setHint("Masukkan IP Address");
         layout.addView(inputIp);
 
-        final EditText inputCode = new EditText(this);
-        inputCode.setHint("Code (Contoh: 313731)");
-        layout.addView(inputCode);
+        final EditText inputMac = new EditText(this);
+        inputMac.setHint("Masukkan MAC Address");
+        layout.addView(inputMac);
 
         new AlertDialog.Builder(this)
                 .setTitle("Input Manual Room")
@@ -224,14 +258,13 @@ public class MainActivity extends Activity {
                 .setPositiveButton("Hubungkan", new DialogInterface.OnClickListener() {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
-                        String mac = inputMac.getText().toString().trim();
                         String ip = inputIp.getText().toString().trim();
-                        String code = inputCode.getText().toString().trim();
+                        String mac = inputMac.getText().toString().trim();
 
-                        if (mac.isEmpty() || ip.isEmpty()) {
-                            Toast.makeText(MainActivity.this, "MAC dan IP wajib diisi", Toast.LENGTH_SHORT).show();
+                        if (ip.isEmpty() || mac.isEmpty()) {
+                            Toast.makeText(MainActivity.this, "IP dan MAC wajib diisi", Toast.LENGTH_SHORT).show();
                         } else {
-                            String url = BASE_URL + "?mac=" + mac + "&ip=" + ip + "&code=" + code;
+                            String url = BASE_URL + "?mac=" + mac + "&ip=" + ip + "&code=" + DEFAULT_CODE;
                             openRoomSession(url);
                         }
                         hideSystemUI();
